@@ -1,0 +1,106 @@
+{
+  "name": "Send Images to Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "chat_id"
+            },
+            {
+              "name": "file_id"
+            },
+            {
+              "name": "Product_Name"
+            },
+            {
+              "name": "Description"
+            },
+            {
+              "name": "Price"
+            },
+            {
+              "name": "Size"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        16
+      ],
+      "id": "c41a5593-a132-40c4-b761-f818d280a46b",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $json.chat_id }}",
+        "file": "={{ $json.file_id }}",
+        "additionalFields": {
+          "caption": "=الاسم : {{ $json.Product_Name }}\nالوصف : {{ $json.Description }}\nالسعر : {{ $json.Price }}\nالمقاسات المتاحة : {{ $json.Size }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        16
+      ],
+      "id": "9dab53ac-9261-4bc6-bcc2-774396d7a80f",
+      "name": "Send a photo message",
+      "webhookId": "01fbb13c-5b2f-4fbd-946c-518f9eda6148",
+      "credentials": {
+        "telegramApi": {
+          "id": "Rbj6WVDCHLkONRAt",
+          "name": "Elite_Hoodies"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Send products images \n- this workflow is responsible for sending product images to the customer via telegram chat \n- this workflow is executed by the main workflow ( Elite Hoodie business management system) \n",
+        "height": 384,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -192
+      ],
+      "id": "b9bb6d6a-0dd5-444f-ae1d-49fba8ec6351",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8e0b52a2-d4b9-4642-817b-dad661f3fde5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "28b75216652aebaf9445809315cf2564a07e388bd449cb1e5843e40fbaca4948"
+  },
+  "nodeGroups": [],
+  "id": "YGIsJzk0b6fxFUd5",
+  "tags": []
+}

@@ -1,0 +1,337 @@
+{
+  "name": "Status Managment",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1wsjgYkD9v0JQvNT_ypFPfYDFl10Wnsi1brUSUe9RAyk",
+          "mode": "list",
+          "cachedResultName": "Elite Hoodies",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wsjgYkD9v0JQvNT_ypFPfYDFl10Wnsi1brUSUe9RAyk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 434044666,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wsjgYkD9v0JQvNT_ypFPfYDFl10Wnsi1brUSUe9RAyk/edit#gid=434044666"
+        },
+        "options": {
+          "columnsToWatch": []
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        -64
+      ],
+      "id": "f43ca26a-8fe7-4cf6-acc7-fa7955d065df",
+      "name": "on_status_change",
+      "credentials": {
+        "googleApi": {
+          "id": "BE5cfGUfnAXzi3uz",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "dac85f1b-0637-4887-acee-21a020f42556",
+                    "leftValue": "={{ $json['حالة الطلب'] }}",
+                    "rightValue": "تحت التنفيذ",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "on_in_process"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['حالة الطلب'] }}",
+                    "rightValue": "تم الشحن",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "e08b9cd2-3991-4f04-8841-03938540d20b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "on_shipping"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "01c889b3-bf0a-4e5b-b769-d838b55faaa4",
+                    "leftValue": "={{ $json['حالة الطلب'] }}",
+                    "rightValue": "تم التوصيل",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "on_delivered"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "4f14b101-6696-4121-8397-62af7111cf2d",
+                    "leftValue": "={{ $json['حالة الطلب'] }}",
+                    "rightValue": "تم الإلغاء",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "on_cancel"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        32,
+        -96
+      ],
+      "id": "71929ecd-b4f3-4a2a-bb6b-7edc50ea9c25",
+      "name": "route_status"
+    },
+    {
+      "parameters": {
+        "chatId": "6434214876",
+        "text": "=تم إلغاء أوردر \nتفاصيل الاوردر : \nرقم الاوردر : {{ $('on_status_change').item.json['رقم الطلب'] }}\nاسم العميل :{{ $('on_status_change').item.json['اسم العميل'] }}\n {{ $('on_status_change').item.json['اسم المنتج'] }}: المنتج \n{{ $('on_status_change').item.json['الإجمالي'] }} الإجمالي : ",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        224
+      ],
+      "id": "8322f2ac-048f-440d-991a-a02ecef68d0e",
+      "name": "Send_cancelled_orders_admin",
+      "webhookId": "5c6a8669-24e7-45fd-92e3-d897bad66965",
+      "credentials": {
+        "telegramApi": {
+          "id": "UQrR6jzbHD0tlZp5",
+          "name": "Ai_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "number": {
+          "__rl": true,
+          "mode": "list",
+          "value": "main",
+          "cachedResultName": "main"
+        },
+        "phoneNumber": "=+20{{ $('on_status_change').item.json['رقم الموبايل'] }}",
+        "text": "=صباح الخير استاذ {{ $('on_status_change').item.json['اسم العميل'] }} يارب تكون بخير \nحبينا نوضح لحضرتك ان الاوردر بتاع حضرتك من Elite Hoodie \nاتشحن و هيوصل لحضرتك قريب \nان شاء الله الاوردر يعجب حضرتك",
+        "options": {}
+      },
+      "type": "@turbo-notify/n8n-nodes-turbo-notify.turboNotify",
+      "typeVersion": 1,
+      "position": [
+        256,
+        -160
+      ],
+      "id": "321d3077-4845-44ed-b1ae-bb1b03292461",
+      "name": "Send_message_onshipping",
+      "credentials": {
+        "turboNotifyApi": {
+          "id": "lHudz64CqaMCcvol",
+          "name": "WhatsApp by Turbo Notify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "number": {
+          "__rl": true,
+          "mode": "list",
+          "value": "main",
+          "cachedResultName": "main"
+        },
+        "phoneNumber": "=+20{{ $('on_status_change').item.json['رقم الموبايل'] }}",
+        "text": "={{ $('on_status_change').item.json['اسم العميل'] }}السلام عليكم استاذ\\ة : \nيارب حضرتك تكون بخير مندوب التوصيل بلغنا ان حضرتك استلمت الاوردر \nان اشاء الله المنتج يكون عجب حضرتك و مستنين من حضرتك review \nتقولنا رأيك في الهودي و اي ملاحظة حضرتك حابب تضيفها علشان نطور من نفسنا\nشكرا لتعامل حضرتك مع Elite Hoodie",
+        "options": {}
+      },
+      "type": "@turbo-notify/n8n-nodes-turbo-notify.turboNotify",
+      "typeVersion": 1,
+      "position": [
+        256,
+        32
+      ],
+      "id": "1050b319-fdf8-4686-b77f-88a11dff17de",
+      "name": "on_deliver",
+      "credentials": {
+        "turboNotifyApi": {
+          "id": "lHudz64CqaMCcvol",
+          "name": "WhatsApp by Turbo Notify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Status_router\n-this workflow in complementary workflow that trace orders status after each order status change.\n\n### Status Modes : \n\n* on_in_process : inform the admin with the new order placed.\n\n* on_shipping : send customer whatsapp message to inform him that his order is shipped.\n\n* on_delivered : send customer whatsapp message to ask him about his review for the order and thanking him for choosing our brand.\n\n* on_cancel : when orders is cancelled by the customer the workflow automatically inform the admin with the cancelled order details",
+        "height": 528,
+        "width": 368,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -656
+      ],
+      "id": "0b17b0b4-4713-47ff-ad48-92b8ddf6b291",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "chatId": "6434214876",
+        "text": "=اوردر جديد \nبص علي الشيت ",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        -352
+      ],
+      "id": "e30d2f6f-0890-4f5b-96b4-f35d199c6e85",
+      "name": "send_new_ordedr_alert",
+      "webhookId": "a4cab168-dd09-4b99-a812-339f4d720b76",
+      "credentials": {
+        "telegramApi": {
+          "id": "UQrR6jzbHD0tlZp5",
+          "name": "Ai_bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "on_status_change": {
+      "main": [
+        [
+          {
+            "node": "route_status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "route_status": {
+      "main": [
+        [
+          {
+            "node": "send_new_ordedr_alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send_message_onshipping",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "on_deliver",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send_cancelled_orders_admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "20c45da9-c8b1-41a3-9d89-ac26fbec3ca2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "28b75216652aebaf9445809315cf2564a07e388bd449cb1e5843e40fbaca4948"
+  },
+  "nodeGroups": [],
+  "id": "AlvEggVYkArWznFU",
+  "tags": []
+}
